@@ -4,3 +4,4 @@ results_test/*
 
 .nextflow*
 results*/
+.DS_Store
