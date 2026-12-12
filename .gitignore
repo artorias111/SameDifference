@@ -5,3 +5,7 @@ results_test/*
 .nextflow*
 results*/
 .DS_Store
+
+params/*
+!params/*_example.yaml
+
