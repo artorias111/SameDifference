@@ -19,7 +19,7 @@ process SNP_DISCOVERY {
     angsd -bam ${group}.bamlist -r ${chr} -ref ${ref} -nThreads ${task.cpus} \\
     -GL 2 -doMajorMinor 1 -doMaf 1 -SNP_pval 1e-6 -doCounts 1 \\
     -setMaxDepth ${params.max_depth[group]} -minInd \$minind \\
-    -minMapQ 30 -minQ 20 -baq 1 -C 50 -uniqueOnly 1 -remove_bads 1 -only_proper_pairs 1 \\
+    -minMapQ 30 -minQ 20 -uniqueOnly 1 -remove_bads 1 -only_proper_pairs 1 \\
     -out ${group}.${chr}
     """
 }
