@@ -71,7 +71,7 @@ workflow {
         align(params.samplesheet, reference)
     }
     else if (params.stage == 'gl') {
-	if (!params.max_depth || !params.paralog_groups) {
+        if (!params.max_depth || !params.paralog_groups) {
             error "Set max_depth and paralog_groups in your params file"
         }
         def reference = tuple(file(params.ref, checkIfExists: true), file("${params.ref}.fai", checkIfExists: true))
