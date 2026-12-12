@@ -7,6 +7,8 @@ include { MAP } from './bin/map.nf'
 include { CLIP_OVERLAP } from './bin/clip_overlap.nf'
 include { INDEX_BAM; SAMTOOLS_STATS; MOSDEPTH } from './bin/bam_qc.nf'
 include { DEPTH_DIST } from './bin/angsd_depth.nf'
+include { SNP_DISCOVERY } from './bin/snp_discovery.nf'
+include { NGSPARALOG } from './bin/ngsparalog.nf'
 
 workflow align {
     take:
@@ -56,6 +58,11 @@ workflow gl {
             .map { group, bams, bais, chrom -> tuple(group, chrom, bams, bais) }
 
     DEPTH_DIST(bam_ch, reference)
+    species_ch = bam_ch.filter { row -> row[0] in params.paralog_groups }
+    SNP_DISCOVERY(species_ch, reference)
+
+    paralog_ch = SNP_DISCOVERY.out.mafs.join(bam_ch, by: [0, 1])
+    NGSPARALOG(paralog_ch)
 }
 
 workflow {
@@ -64,6 +71,9 @@ workflow {
         align(params.samplesheet, reference)
     }
     else if (params.stage == 'gl') {
+        if (!params.max_depth || !params.paralog_groups) {
+            error "Set max_depth and paralog_groups in your params file"
+        }
         def reference = tuple(file(params.ref, checkIfExists: true), file("${params.ref}.fai", checkIfExists: true))
 
         chromosome_ch = channel.fromPath(params.chroms)

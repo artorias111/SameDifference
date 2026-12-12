@@ -1,0 +1,15 @@
+# example
+# ref needs a .fai next to it
+# bams: csv with sample,group,bam. each bam needs a .bai
+# max_depth: angsd -setMaxDepth per group, pick from the DEPTH_DIST output
+stage: gl
+ref: /path/to/reference.fa
+bams: /path/to/gl_bams.csv
+chroms: /path/to/chroms.txt
+outdir: /path/to/results
+paralog_groups: [species1, species2]
+max_depth:
+  all: 1000
+  species1: 500
+  species2: 500
+
