@@ -10,6 +10,7 @@ include { DEPTH_DIST } from './bin/angsd_depth.nf'
 include { SNP_DISCOVERY } from './bin/snp_discovery.nf'
 include { NGSPARALOG } from './bin/ngsparalog.nf'
 include { PARALOG_FILTER } from './bin/paralog_filter.nf'
+include { SAF } from './bin/saf.nf'
 
 workflow align {
     take:
@@ -69,6 +70,11 @@ workflow gl {
                 .map { _group, chr, lr -> tuple(chr, lr) }
                 .groupTuple(by: 0, size: params.paralog_groups.size())
     PARALOG_FILTER(filter_ch, reference)
+
+    saf_ch = bam_ch
+            .map { group, chr, bams, bais -> tuple(chr, group, bams, bais) }
+            .combine(PARALOG_FILTER.out.sites, by: 0)
+    SAF(saf_ch, reference)
 }
 
 workflow {
