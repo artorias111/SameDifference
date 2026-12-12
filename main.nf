@@ -9,6 +9,7 @@ include { INDEX_BAM; SAMTOOLS_STATS; MOSDEPTH } from './bin/bam_qc.nf'
 include { DEPTH_DIST } from './bin/angsd_depth.nf'
 include { SNP_DISCOVERY } from './bin/snp_discovery.nf'
 include { NGSPARALOG } from './bin/ngsparalog.nf'
+include { PARALOG_FILTER } from './bin/paralog_filter.nf'
 
 workflow align {
     take:
@@ -63,6 +64,11 @@ workflow gl {
 
     paralog_ch = SNP_DISCOVERY.out.mafs.join(bam_ch, by: [0, 1])
     NGSPARALOG(paralog_ch)
+
+    filter_ch = NGSPARALOG.out.lr
+                .map { _group, chr, lr -> tuple(chr, lr) }
+                .groupTuple(by: 0, size: params.paralog_groups.size())
+    PARALOG_FILTER(filter_ch, reference)
 }
 
 workflow {

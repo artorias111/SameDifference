@@ -8,6 +8,7 @@ bams: /path/to/gl_bams.csv
 chroms: /path/to/chroms.txt
 outdir: /path/to/results
 paralog_groups: [species1, species2]
+paralog_lr: 9.55
 max_depth:
   all: 1000
   species1: 500

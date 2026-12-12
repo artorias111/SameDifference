@@ -16,7 +16,7 @@ process DEPTH_DIST {
     """
     ls *.bam > ${group}.bamlist
     angsd -bam ${group}.bamlist -r ${chr} -doCounts 1 -doDepth 1 -maxDepth 4000 \\
-    -minMapQ 30 -minQ 20 -baq 1 -C 50 -uniqueOnly 1 -remove_bads 1 -only_proper_pairs 1 \\
+    -minMapQ 30 -minQ 20 -uniqueOnly 1 -remove_bads 1 -only_proper_pairs 1 \\
     -ref ${ref} -nThreads ${task.cpus} -out ${group}.${chr}
     """
 }
