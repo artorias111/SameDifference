@@ -13,6 +13,7 @@ include { PARALOG_FILTER } from './bin/paralog_filter.nf'
 include { SAF } from './bin/saf.nf'
 include { REALSFS; FST } from './bin/realsfs.nf'
 include { THETAS } from './bin/thetas.nf'
+include { BEAGLE; PCANGSD } from './bin/pcangsd.nf'
 
 workflow align {
     take:
@@ -62,6 +63,15 @@ workflow gl {
             .map { group, bams, bais, chrom -> tuple(group, chrom, bams, bais) }
 
     DEPTH_DIST(bam_ch, reference)
+
+    pca_ch = bam_ch.filter { row -> row[0] == params.pca_group }
+    BEAGLE(pca_ch, reference)
+    beagle_ch = BEAGLE.out.beagle
+            .map { group, _chr, beagle -> tuple(group, beagle) }
+            .groupTuple(by: 0)
+            .join(BEAGLE.out.bamlist.unique { row -> row[0] }, by: 0)
+    PCANGSD(beagle_ch)
+
     species_ch = bam_ch.filter { row -> row[0] in params.paralog_groups }
     SNP_DISCOVERY(species_ch, reference)
 
