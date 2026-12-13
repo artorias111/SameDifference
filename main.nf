@@ -11,6 +11,8 @@ include { SNP_DISCOVERY } from './bin/snp_discovery.nf'
 include { NGSPARALOG } from './bin/ngsparalog.nf'
 include { PARALOG_FILTER } from './bin/paralog_filter.nf'
 include { SAF } from './bin/saf.nf'
+include { REALSFS; FST } from './bin/realsfs.nf'
+include { THETAS } from './bin/thetas.nf'
 
 workflow align {
     take:
@@ -75,6 +77,22 @@ workflow gl {
             .map { group, chr, bams, bais -> tuple(chr, group, bams, bais) }
             .combine(PARALOG_FILTER.out.sites, by: 0)
     SAF(saf_ch, reference)
+
+    REALSFS(SAF.out.saf)
+
+    theta_ch = SAF.out.saf.join(REALSFS.out.sfs, by: [0, 1])
+    THETAS(theta_ch)
+
+    if (params.fst_pairs) {
+        saf_files = SAF.out.saf.map { group, chr, idx, gz, pos -> tuple(group, chr, [idx, gz, pos]) }
+        fst_ch = channel.fromList(params.fst_pairs)
+                .map { pair -> tuple(pair[0], pair[1]) }
+                .combine(saf_files, by: 0)
+                .map { a, b, chr, files_a -> tuple(b, chr, a, files_a) }
+                .combine(saf_files, by: [0, 1])
+                .map { b, chr, a, files_a, files_b -> tuple(a, b, chr, files_a, files_b) }
+        FST(fst_ch)
+    }
 }
 
 workflow {
