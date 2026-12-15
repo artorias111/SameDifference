@@ -83,9 +83,13 @@ workflow gl {
                 .groupTuple(by: 0, size: params.paralog_groups.size())
     PARALOG_FILTER(filter_ch, reference)
 
-    saf_ch = bam_ch
-            .map { group, chr, bams, bais -> tuple(chr, group, bams, bais) }
-            .combine(PARALOG_FILTER.out.sites, by: 0)
+    saf_ch = bam_ch.map { group, chr, bams, bais -> tuple(chr, group, bams, bais) }
+    if (params.paralog_mask) {
+        saf_ch = saf_ch.combine(PARALOG_FILTER.out.sites, by: 0)
+    }
+    else {
+        saf_ch = saf_ch.map { chr, group, bams, bais -> tuple(chr, group, bams, bais, [], [], []) }
+    }
     SAF(saf_ch, reference)
 
     REALSFS(SAF.out.saf)
