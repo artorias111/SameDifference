@@ -28,7 +28,7 @@ process BEAGLE {
 process PCANGSD {
 
     tag "${group}"
-    label 'process_high'
+    label 'process_medium'
 
     input:
     tuple val(group), path(beagles), path(bamlist)

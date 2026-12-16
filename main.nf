@@ -68,7 +68,7 @@ workflow gl {
     BEAGLE(pca_ch, reference)
     beagle_ch = BEAGLE.out.beagle
             .map { group, _chr, beagle -> tuple(group, beagle) }
-            .groupTuple(by: 0)
+            .groupTuple(by: 0, sort: true)
             .join(BEAGLE.out.bamlist.unique { row -> row[0] }, by: 0)
     PCANGSD(beagle_ch)
 
@@ -117,6 +117,9 @@ workflow {
     else if (params.stage == 'gl') {
         if (!params.max_depth || !params.paralog_groups) {
             error "Set max_depth and paralog_groups in your params file"
+        }
+        if (!(params.paralog_mask instanceof Boolean)) {
+            error "Set paralog_mask to true or false in your params file, not on the command line"
         }
         def reference = tuple(file(params.ref, checkIfExists: true), file("${params.ref}.fai", checkIfExists: true))
 
