@@ -1,3 +1,9 @@
 sample,fastq_1,fastq_2
-sampleA,tests/data/sampleA_R1.fastq.gz,tests/data/sampleA_R2.fastq.gz
-sampleB,tests/data/sampleB_R1.fastq.gz,tests/data/sampleB_R2.fastq.gz
+g1_1,tests/data/g1_1_R1.fastq.gz,tests/data/g1_1_R2.fastq.gz
+g1_2,tests/data/g1_2_R1.fastq.gz,tests/data/g1_2_R2.fastq.gz
+g1_3,tests/data/g1_3_R1.fastq.gz,tests/data/g1_3_R2.fastq.gz
+g1_4,tests/data/g1_4_R1.fastq.gz,tests/data/g1_4_R2.fastq.gz
+g2_1,tests/data/g2_1_R1.fastq.gz,tests/data/g2_1_R2.fastq.gz
+g2_2,tests/data/g2_2_R1.fastq.gz,tests/data/g2_2_R2.fastq.gz
+g2_3,tests/data/g2_3_R1.fastq.gz,tests/data/g2_3_R2.fastq.gz
+g2_4,tests/data/g2_4_R1.fastq.gz,tests/data/g2_4_R2.fastq.gz
