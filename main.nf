@@ -10,6 +10,10 @@ include { DEPTH_DIST } from './bin/angsd_depth.nf'
 include { SNP_DISCOVERY } from './bin/snp_discovery.nf'
 include { NGSPARALOG } from './bin/ngsparalog.nf'
 include { PARALOG_FILTER } from './bin/paralog_filter.nf'
+include { SAF } from './bin/saf.nf'
+include { REALSFS; FST } from './bin/realsfs.nf'
+include { THETAS } from './bin/thetas.nf'
+include { BEAGLE; PCANGSD } from './bin/pcangsd.nf'
 
 workflow align {
     take:
@@ -59,6 +63,15 @@ workflow gl {
             .map { group, bams, bais, chrom -> tuple(group, chrom, bams, bais) }
 
     DEPTH_DIST(bam_ch, reference)
+
+    pca_ch = bam_ch.filter { row -> row[0] == params.pca_group }
+    BEAGLE(pca_ch, reference)
+    beagle_ch = BEAGLE.out.beagle
+            .map { group, _chr, beagle -> tuple(group, beagle) }
+            .groupTuple(by: 0, sort: true)
+            .join(BEAGLE.out.bamlist.unique { row -> row[0] }, by: 0)
+    PCANGSD(beagle_ch)
+
     species_ch = bam_ch.filter { row -> row[0] in params.paralog_groups }
     SNP_DISCOVERY(species_ch, reference)
 
@@ -69,6 +82,31 @@ workflow gl {
                 .map { _group, chr, lr -> tuple(chr, lr) }
                 .groupTuple(by: 0, size: params.paralog_groups.size())
     PARALOG_FILTER(filter_ch, reference)
+
+    saf_ch = bam_ch.map { group, chr, bams, bais -> tuple(chr, group, bams, bais) }
+    if (params.paralog_mask) {
+        saf_ch = saf_ch.combine(PARALOG_FILTER.out.sites, by: 0)
+    }
+    else {
+        saf_ch = saf_ch.map { chr, group, bams, bais -> tuple(chr, group, bams, bais, [], [], []) }
+    }
+    SAF(saf_ch, reference)
+
+    REALSFS(SAF.out.saf)
+
+    theta_ch = SAF.out.saf.join(REALSFS.out.sfs, by: [0, 1])
+    THETAS(theta_ch)
+
+    if (params.fst_pairs) {
+        saf_files = SAF.out.saf.map { group, chr, idx, gz, pos -> tuple(group, chr, [idx, gz, pos]) }
+        fst_ch = channel.fromList(params.fst_pairs)
+                .map { pair -> tuple(pair[0], pair[1]) }
+                .combine(saf_files, by: 0)
+                .map { a, b, chr, files_a -> tuple(b, chr, a, files_a) }
+                .combine(saf_files, by: [0, 1])
+                .map { b, chr, a, files_a, files_b -> tuple(a, b, chr, files_a, files_b) }
+        FST(fst_ch)
+    }
 }
 
 workflow {
@@ -79,6 +117,9 @@ workflow {
     else if (params.stage == 'gl') {
         if (!params.max_depth || !params.paralog_groups) {
             error "Set max_depth and paralog_groups in your params file"
+        }
+        if (!(params.paralog_mask instanceof Boolean)) {
+            error "Set paralog_mask to true or false in your params file, not on the command line"
         }
         def reference = tuple(file(params.ref, checkIfExists: true), file("${params.ref}.fai", checkIfExists: true))
 
