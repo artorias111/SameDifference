@@ -61,9 +61,12 @@ The test data is simulated: 8 samples in 2 groups, 2 contigs of 100 kb, about 6x
 ```bash
 docker build --platform linux/amd64 -t ngsparalog:4334089 containers/ngsparalog
 nextflow run main.nf -profile test,docker --stage align
+touch tests/data/test_ref.fa.fai
 nextflow run main.nf -profile test,docker --stage gl
 bash tests/check_results.sh
 ```
+
+The `touch` is needed because git doesn't keep timestamps, and ANGSD stops if the `.fai` looks older than the fasta.
 
 CI runs these same steps on every push.
 
@@ -90,7 +93,7 @@ fish1,/path/fish1_R1.fastq.gz,/path/fish1_R2.fastq.gz
 nextflow run main.nf -profile singularity -params-file params/my_gl.yaml
 ```
 
-`bams` is a csv. A BAM can be in more than one group, one row each. Every BAM needs a `.bai`, and the reference needs a `.fai`.
+`bams` is a csv. A BAM can be in more than one group, one row each. Every BAM needs a `.bai`, and the reference needs a `.fai` that is newer than the fasta.
 
 ```
 sample,group,bam
